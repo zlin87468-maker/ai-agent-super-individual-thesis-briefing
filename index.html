@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent 赋能非技术型创作者向超级个体演进的过程机制研究 —— 基于 Z 创作者代码与媒体双重杠杆的纵向案例</title>
+  <style>
+    :root {
+      --ink: #172126;
+      --muted: #64747b;
+      --paper: #fbfaf6;
+      --canvas: #e8eceb;
+      --line: #d6dfdc;
+      --blue: #0c4f79;
+      --blue-soft: #e2edf3;
+      --teal: #0e7775;
+      --teal-soft: #e2f0ed;
+      --orange: #c85f2d;
+      --orange-soft: #f6e7de;
+      --yellow: #b28519;
+      --yellow-soft: #f5efd8;
+      --white: #ffffff;
+      --shadow: 0 18px 50px rgba(23, 33, 38, .12);
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--canvas); }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid rgba(14, 119, 117, .38); outline-offset: 3px; }
+
+    .briefing { max-width: 1180px; margin: 0 auto; padding: 18px 18px 24px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 54px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 142px; height: auto; display: block; }
+    .brand-meta { border-left: 1px solid var(--line); padding-left: 12px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .brand-meta strong { display: block; color: var(--ink); font-size: 13px; font-weight: 500; }
+    .status { color: var(--blue); font-size: 12px; font-weight: 500; letter-spacing: .04em; white-space: nowrap; }
+
+    .page { display: none; position: relative; min-height: 650px; margin-top: 18px; padding: clamp(28px, 5vw, 62px); overflow: hidden; background: var(--paper); border: 1px solid rgba(23, 33, 38, .08); box-shadow: var(--shadow); }
+    .page.is-active { display: block; animation: enter .32s ease-out; }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .page.is-active { animation: none; } }
+
+    .cover { align-items: stretch; min-height: 650px; }
+    .page.cover.is-active { display: flex; flex-direction: column; }
+    .cover-inner { width: min(820px, 100%); margin: auto 0; }
+    .cover .page-footer { width: 100%; margin-top: auto; }
+    .cover-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--orange); font-size: 12px; font-weight: 500; letter-spacing: .12em; }
+    .cover-mark::before { content: ""; width: 34px; height: 2px; background: var(--orange); }
+    .cover-title { max-width: 820px; margin-top: 28px; color: var(--ink); font-size: 48px; line-height: 1.22; letter-spacing: 0; font-weight: 500; }
+    .cover-subtitle { max-width: 690px; margin-top: 22px; color: var(--muted); font-size: 19px; line-height: 1.7; }
+    .cover-rule { width: 100%; height: 1px; margin-top: 42px; background: var(--line); }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .cover-meta strong { color: var(--ink); font-weight: 500; }
+
+    .page-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 34px; }
+    .page-no { color: var(--orange); font-size: 12px; font-weight: 500; letter-spacing: .14em; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { max-width: 760px; margin-top: 14px; font-size: 54px; line-height: 1.08; letter-spacing: 0; font-weight: 500; }
+    h2 { margin-top: 10px; font-size: 38px; line-height: 1.12; font-weight: 500; letter-spacing: 0; }
+    h3 { font-size: 17px; line-height: 1.35; font-weight: 500; }
+    .lead { max-width: 700px; margin-top: 22px; color: #415159; font-size: 20px; line-height: 1.6; }
+    .small { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .source { margin-top: 24px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: clamp(28px, 6vw, 88px); align-items: center; min-height: 480px; }
+    .thesis-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .thesis-line .label { color: var(--orange); font-size: 12px; letter-spacing: .08em; font-weight: 500; }
+    .thesis-line strong { font-size: 19px; font-weight: 500; }
+    .thesis-line span:last-child { color: var(--muted); font-size: 13px; }
+    .flow { display: grid; gap: 12px; }
+    .flow-step { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; padding: 16px 0 16px 16px; border-left: 3px solid var(--line); }
+    .flow-step:nth-child(1) { border-color: var(--blue); }
+    .flow-step:nth-child(2) { border-color: var(--teal); }
+    .flow-step:nth-child(3) { border-color: var(--orange); }
+    .flow-step:nth-child(4) { border-color: var(--yellow); }
+    .flow-index { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--white); background: var(--ink); font-size: 13px; font-weight: 500; }
+    .flow-step:nth-child(1) .flow-index { background: var(--blue); }
+    .flow-step:nth-child(2) .flow-index { background: var(--teal); }
+    .flow-step:nth-child(3) .flow-index { background: var(--orange); }
+    .flow-step:nth-child(4) .flow-index { background: var(--yellow); }
+    .flow-step strong { display: block; font-size: 16px; font-weight: 500; }
+    .flow-step span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+    .three-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
+    .column { padding: 20px 18px 18px; border-top: 3px solid var(--blue); background: var(--blue-soft); }
+    .column:nth-child(2) { border-color: var(--orange); background: var(--orange-soft); }
+    .column:nth-child(3) { border-color: var(--teal); background: var(--teal-soft); }
+    .column p { margin-top: 12px; color: #44535a; font-size: 14px; line-height: 1.65; }
+    .not-study { margin-top: 32px; padding: 16px 18px; border-left: 3px solid var(--orange); background: #fff5ef; }
+    .not-study strong { color: var(--orange); font-size: 13px; font-weight: 500; }
+    .not-study p { margin-top: 7px; color: #5d514d; font-size: 14px; line-height: 1.6; }
+
+    .lens-grid { display: grid; grid-template-columns: .85fr 1.35fr .85fr; gap: 20px; align-items: stretch; margin-top: 38px; }
+    .lens { padding: 22px 20px; border: 1px solid var(--line); background: var(--white); }
+    .lens.blue { border-top: 4px solid var(--blue); }
+    .lens.orange { border-top: 4px solid var(--orange); }
+    .lens h3 { margin-bottom: 12px; }
+    .lens p { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .lens ul { display: grid; gap: 8px; margin: 14px 0 0; padding-left: 18px; color: #44535a; font-size: 13px; line-height: 1.55; }
+    .process { display: grid; align-content: center; gap: 0; padding: 4px 8px; }
+    .process-line { position: relative; display: grid; gap: 12px; }
+    .process-line::before { content: ""; position: absolute; left: 11px; top: 17px; bottom: 17px; width: 2px; background: var(--line); }
+    .process-node { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+    .process-dot { width: 24px; height: 24px; border-radius: 50%; border: 6px solid var(--paper); background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+    .process-node:nth-child(2) .process-dot { background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+    .process-node:nth-child(3) .process-dot { background: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+    .process-node:nth-child(4) .process-dot { background: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
+    .process-node strong { font-size: 14px; font-weight: 500; }
+    .process-node span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .model-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 26px; }
+    .model-strip div { padding: 12px 10px; border-bottom: 2px solid var(--teal); background: var(--teal-soft); color: #3a5554; font-size: 12px; line-height: 1.45; text-align: center; }
+    .model-strip div:nth-child(2) { border-color: var(--blue); background: var(--blue-soft); }
+    .model-strip div:nth-child(3) { border-color: var(--orange); background: var(--orange-soft); }
+    .model-strip div:nth-child(4) { border-color: var(--yellow); background: var(--yellow-soft); }
+
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 42px; padding-top: 30px; }
+    .timeline::before { content: ""; position: absolute; left: 5%; right: 5%; top: 42px; height: 2px; background: var(--line); }
+    .timeline-item { position: relative; padding: 0 12px; }
+    .timeline-dot { position: relative; z-index: 1; width: 25px; height: 25px; margin: 0 auto 18px; border-radius: 50%; background: var(--blue); border: 7px solid var(--paper); box-shadow: 0 0 0 1px var(--blue); }
+    .timeline-item:nth-child(2) .timeline-dot { background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+    .timeline-item:nth-child(3) .timeline-dot { background: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+    .timeline-item:nth-child(4) .timeline-dot { background: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
+    .timeline-item:nth-child(5) .timeline-dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+    .timeline-item h3 { font-size: 14px; }
+    .timeline-item p { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .evidence-band { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; margin-top: 34px; }
+    .evidence-box { padding: 18px; border-top: 3px solid var(--teal); background: var(--teal-soft); }
+    .evidence-box.pending { border-color: var(--orange); background: var(--orange-soft); }
+    .evidence-box strong { font-size: 13px; font-weight: 500; }
+    .evidence-box p { margin-top: 8px; color: #4b5b60; font-size: 13px; line-height: 1.6; }
+
+    .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 32px; }
+    .engine { position: relative; padding: 24px; border: 1px solid var(--line); }
+    .engine::after { content: ""; position: absolute; top: 50%; width: 32px; height: 2px; background: var(--line); }
+    .engine:first-child { border-top: 4px solid var(--blue); background: #f0f5f7; }
+    .engine:last-child { border-top: 4px solid var(--orange); background: #fbf1eb; }
+    .engine:first-child::after { right: -32px; }
+    .engine:last-child::after { left: -32px; }
+    .engine-kicker { color: var(--blue); font-size: 12px; font-weight: 500; letter-spacing: .1em; }
+    .engine:last-child .engine-kicker { color: var(--orange); }
+    .engine h3 { margin-top: 10px; font-size: 21px; }
+    .engine p { margin-top: 10px; color: #4c5b61; font-size: 14px; line-height: 1.6; }
+    .engine ul { display: grid; gap: 7px; margin: 16px 0 0; padding-left: 18px; color: #4c5b61; font-size: 13px; line-height: 1.5; }
+    .coupling { margin-top: 30px; padding: 19px 22px; border-left: 4px solid var(--teal); background: var(--teal-soft); }
+    .coupling strong { font-size: 15px; font-weight: 500; }
+    .coupling p { margin-top: 8px; color: #46605d; font-size: 13px; line-height: 1.6; }
+    .rq-list { display: grid; gap: 8px; margin-top: 24px; }
+    .rq-row { display: grid; grid-template-columns: 58px 1fr; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .rq-row b { color: var(--blue); font-size: 12px; font-weight: 500; }
+    .rq-row span { color: #4c5b61; font-size: 13px; line-height: 1.5; }
+
+    .progress-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; margin-top: 28px; }
+    .progress-list { display: grid; gap: 11px; }
+    .progress-item { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
+    .check { width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .check.done { color: var(--white); border-color: var(--teal); background: var(--teal); }
+    .progress-item strong { display: block; font-size: 14px; font-weight: 500; }
+    .progress-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .milestones { border-left: 2px solid var(--line); padding-left: 18px; }
+    .milestone { position: relative; padding: 0 0 20px; }
+    .milestone::before { content: ""; position: absolute; left: -25px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+    .milestone:last-child { padding-bottom: 0; }
+    .milestone strong { display: block; font-size: 14px; font-weight: 500; }
+    .milestone span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .ask { margin-top: 28px; padding: 18px 20px; border: 1px solid var(--blue); background: var(--blue-soft); }
+    .ask strong { color: var(--blue); font-size: 14px; font-weight: 500; }
+    .ask p { margin-top: 8px; color: #415962; font-size: 14px; line-height: 1.6; }
+
+    .practice-columns { margin-top: 32px; }
+    .practice-columns .column { min-height: 238px; }
+    .practice-columns ul { display: grid; gap: 7px; margin: 14px 0 0; padding-left: 18px; color: #44535a; font-size: 13px; line-height: 1.55; }
+    .guardrails { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
+    .guardrail { padding: 14px 13px; border-top: 3px solid var(--teal); background: var(--teal-soft); }
+    .guardrail:nth-child(2) { border-color: var(--blue); background: var(--blue-soft); }
+    .guardrail:nth-child(3) { border-color: var(--orange); background: var(--orange-soft); }
+    .guardrail:nth-child(4) { border-color: var(--yellow); background: var(--yellow-soft); }
+    .guardrail strong { display: block; font-size: 13px; font-weight: 500; }
+    .guardrail span { display: block; margin-top: 6px; color: #4b5b60; font-size: 12px; line-height: 1.5; }
+    .conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
+    .conclusion-box { padding: 20px; border-top: 4px solid var(--blue); background: var(--blue-soft); }
+    .conclusion-box:last-child { border-color: var(--orange); background: var(--orange-soft); }
+    .conclusion-box h3 { font-size: 18px; }
+    .conclusion-box ul { display: grid; gap: 9px; margin: 14px 0 0; padding-left: 18px; color: #44535a; font-size: 13px; line-height: 1.58; }
+    .future-band { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .future-item { padding: 15px 14px; border-bottom: 2px solid var(--teal); background: var(--teal-soft); }
+    .future-item:nth-child(2) { border-color: var(--blue); background: var(--blue-soft); }
+    .future-item:nth-child(3) { border-color: var(--yellow); background: var(--yellow-soft); }
+    .future-item strong { display: block; font-size: 13px; font-weight: 500; }
+    .future-item span { display: block; margin-top: 6px; color: #4b5b60; font-size: 12px; line-height: 1.5; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 30px; }
+    .concept-item { padding: 16px 18px; border-left: 3px solid var(--blue); background: var(--blue-soft); }
+    .concept-item:nth-child(2) { border-color: var(--teal); background: var(--teal-soft); }
+    .concept-item:nth-child(3) { border-color: var(--orange); background: var(--orange-soft); }
+    .concept-item:nth-child(4) { border-color: var(--yellow); background: var(--yellow-soft); }
+    .concept-item:nth-child(5) { border-color: var(--teal); background: var(--teal-soft); }
+    .concept-item:nth-child(6) { border-color: var(--blue); background: var(--blue-soft); }
+    .concept-item h3 { font-size: 16px; }
+    .concept-item p { margin-top: 7px; color: #44535a; font-size: 13px; line-height: 1.58; }
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+    .value-item { padding: 15px 14px; border-bottom: 2px solid var(--orange); background: var(--orange-soft); }
+    .value-item:nth-child(2) { border-color: var(--teal); background: var(--teal-soft); }
+    .value-item:nth-child(3) { border-color: var(--blue); background: var(--blue-soft); }
+    .value-item strong { display: block; font-size: 13px; font-weight: 500; }
+    .value-item span { display: block; margin-top: 6px; color: #4b5b60; font-size: 12px; line-height: 1.5; }
+    .research-main { margin-top: 28px; padding: 19px 22px; border-left: 4px solid var(--teal); background: var(--teal-soft); }
+    .research-main strong { color: var(--teal); font-size: 14px; font-weight: 500; }
+    .research-main p { margin-top: 8px; color: #365654; font-size: 17px; line-height: 1.6; }
+    .research-chain { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; margin-top: 26px; }
+    .chain-node { position: relative; min-height: 92px; padding: 13px 11px; border-top: 3px solid var(--blue); background: var(--blue-soft); }
+    .chain-node:nth-child(2) { border-color: var(--teal); background: var(--teal-soft); }
+    .chain-node:nth-child(3) { border-color: var(--orange); background: var(--orange-soft); }
+    .chain-node:nth-child(4) { border-color: var(--yellow); background: var(--yellow-soft); }
+    .chain-node:nth-child(5) { border-color: var(--teal); background: var(--teal-soft); }
+    .chain-node:nth-child(6) { border-color: var(--blue); background: var(--blue-soft); }
+    .chain-node:nth-child(7) { border-color: var(--orange); background: var(--orange-soft); }
+    .chain-node b { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .08em; }
+    .chain-node span { display: block; margin-top: 8px; color: #3f5055; font-size: 12px; line-height: 1.45; }
+
+    .page-footer { display: flex; justify-content: space-between; gap: 18px; align-items: end; margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .page-footer strong { color: var(--ink); font-weight: 500; }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 16px; }
+    .nav-button { min-width: 100px; min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); cursor: pointer; }
+    .nav-button:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+    .nav-button:disabled { cursor: not-allowed; opacity: .38; }
+    .page-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+    .dot { width: 9px; height: 9px; padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: transparent; cursor: pointer; }
+    .dot.is-active { border-color: var(--teal); background: var(--teal); }
+    .dot:focus-visible { outline-offset: 4px; }
+
+    @media (max-width: 820px) {
+      .page { min-height: 0; }
+      .hero-grid, .lens-grid, .progress-grid { grid-template-columns: 1fr; }
+      .three-columns, .engines { grid-template-columns: 1fr; }
+      .engine::after { display: none; }
+      .timeline { grid-template-columns: 1fr; gap: 18px; padding-top: 0; padding-left: 28px; }
+      .timeline::before { left: 10px; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+      .timeline-item { display: grid; grid-template-columns: 25px 1fr; gap: 14px; padding: 0; }
+      .timeline-dot { margin: 2px 0 0; }
+      .timeline-item h3, .timeline-item p { grid-column: 2; }
+      .timeline-item h3 { grid-row: 1; margin-top: 0; }
+      .timeline-item p { grid-row: 2; margin-top: -8px; }
+      .timeline-dot { grid-row: 1 / span 2; }
+      .evidence-band { grid-template-columns: 1fr; }
+      .model-strip { grid-template-columns: repeat(2, 1fr); }
+      .guardrails, .future-band { grid-template-columns: repeat(2, 1fr); }
+      .concept-grid { grid-template-columns: 1fr; }
+      .value-grid { grid-template-columns: 1fr; }
+      .research-chain { grid-template-columns: repeat(4, 1fr); }
+      h1 { font-size: 42px; }
+      h2 { font-size: 34px; }
+      .lead { font-size: 18px; }
+    }
+    @media (max-width: 520px) {
+      .briefing { padding: 10px 10px 18px; }
+      .masthead { align-items: flex-start; }
+      .brand img { width: 118px; }
+      .brand-meta { font-size: 10px; }
+      .status { display: none; }
+      .page { margin-top: 10px; padding: 24px 20px; }
+      .page-top { margin-bottom: 25px; }
+      h1 { font-size: 35px; }
+      h2 { font-size: 29px; }
+      .lead { font-size: 16px; }
+      .page-footer { align-items: flex-start; flex-direction: column; }
+      .nav-button { min-width: 88px; }
+      .cover-title { font-size: 34px; }
+      .cover-subtitle { font-size: 16px; }
+      .guardrails, .future-band { grid-template-columns: 1fr; }
+      .research-chain { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="briefing" id="briefing" aria-label="论文导师汇报">
+    <header class="masthead">
+      <div class="brand">
+        <img src="./scut-logo.png" alt="华南理工大学校徽与校名字样">
+        <div class="brand-meta"><strong>MBA论文进度汇报</strong>研究初稿 · 2026年8月</div>
+      </div>
+      <div class="status">WORKING RESEARCH · Z CASE</div>
+    </header>
+
+    <section class="page cover is-active" data-page="0" aria-labelledby="p0-title">
+      <div class="cover-inner">
+        <div class="cover-mark">MBA论文进度汇报</div>
+        <h1 class="cover-title" id="p0-title">《AI Agent 赋能非技术型创作者向超级个体演进的过程机制研究 —— 基于 Z 创作者代码与媒体双重杠杆的纵向案例》</h1>
+        <p class="cover-subtitle">MBA学位论文导师汇报</p>
+        <div class="cover-rule"></div>
+        <div class="cover-meta"><span><strong>汇报人员：</strong>林振标</span><span><strong>研究对象：</strong>非技术型创作者与AI Agent协作实践</span><span><strong>研究方法：</strong>公开数字档案的纵向单案例研究</span><span><strong>汇报时间：</strong>2026年8月</span></div>
+      </div>
+      <div class="page-footer"><span><strong>汇报重点：</strong>解释研究问题、证据边界与过程机制。</span><span>华南理工大学 MBA</span></div>
+    </section>
+
+    <section class="page" data-page="1" aria-labelledby="p1-title">
+      <div class="page-top"><div class="page-no">02 / 10</div><div class="eyebrow">研究主张</div></div>
+      <div class="hero-grid">
+        <div>
+          <h1 id="p1-title">AI Agent如何把“一个人的想法”变成可迭代的数字产品？</h1>
+          <p class="lead">我研究的不是AI会不会写代码，而是非技术型创作者如何把领域知识、用户洞察和审美判断，转化为Agent可以执行、人工可以验收、项目可以复用的产品工作流。</p>
+          <div class="thesis-line"><span class="label">研究终点</span><strong>超级个体能力是否形成</strong><span>不预设一人公司已经成功</span></div>
+        </div>
+        <div class="flow" aria-label="研究过程四步链条">
+          <div class="flow-step"><div class="flow-index">1</div><div><strong>发现真实问题</strong><span>个人场景、用户需求、价值边界</span></div></div>
+          <div class="flow-step"><div class="flow-index">2</div><div><strong>翻译给AI Agent</strong><span>目标、上下文、规则、验收标准</span></div></div>
+          <div class="flow-step"><div class="flow-index">3</div><div><strong>构建与人工验收</strong><span>生成、测试、删减、协作和风险判断</span></div></div>
+          <div class="flow-step"><div class="flow-index">4</div><div><strong>公开反馈与复用</strong><span>产品、内容、用户反馈和数字资产</span></div></div>
+        </div>
+      </div>
+      <div class="page-footer"><span><strong>导师汇报口径：</strong>先解释研究问题，再解释工具。</span><span>题目：AI Agent 赋能非技术型创作者向超级个体演进</span></div>
+    </section>
+
+    <section class="page" data-page="2" aria-labelledby="p2-title">
+      <div class="page-top"><div class="page-no">03 / 10</div><div class="eyebrow">为什么值得研究</div></div>
+      <h2 id="p2-title">三个研究脉络已经存在，但它们还没有连起来</h2>
+      <p class="lead">已有研究分别解释技术、创业和内容平台；我的论文把它们放进同一个人的连续产品实践中观察。</p>
+      <div class="three-columns">
+        <div class="column"><h3>数字创业</h3><p>解释数字技术如何改变机会、资源、商业模式和创业生态，但研究对象多为企业、团队或平台。</p></div>
+        <div class="column"><h3>AI与Vibe Coding</h3><p>解释自然语言如何降低软件实现门槛，也指出黑箱代码、质量、责任和能力空心化风险。</p></div>
+        <div class="column"><h3>创作者经济</h3><p>解释自媒体、个人品牌、平台分发和价值获取，但通常把主要产出理解为内容，而不是可执行数字产品。</p></div>
+      </div>
+      <div class="not-study"><strong>本文不研究什么</strong><p>不研究“AI是否必然提高创业成功率”，不把粉丝、浏览量、GitHub Stars或公开定价当作收入证据，也不把一个人使用AI等同于已经成立一人公司。</p></div>
+      <div class="page-footer"><span><strong>研究空白：</strong>缺少“非技术型创作者—Agent—数字产品—自媒体反馈”的纵向过程证据。</span><span>文献基础：Nambisan；Chalmers等；Meske等；Edeling与Wies</span></div>
+    </section>
+
+    <section class="page" data-page="3" aria-labelledby="p-questions-title">
+      <div class="page-top"><div class="page-no">04 / 10</div><div class="eyebrow">研究问题</div></div>
+      <h2 id="p-questions-title">两种杠杆如何把个人能力转化为可复制资产？</h2>
+      <div class="research-main"><strong>主研究问题</strong><p>AI Agent如何与代码、媒体两种杠杆协同作用，使非技术型创作者将个人知识、观点和审美转化为可复制的数字资产，并扩大个人价值创造边界？</p></div>
+      <div class="rq-list">
+        <div class="rq-row"><b>RQ1</b><span>她如何把隐性的知识、观点和审美转化为Agent能够执行的上下文、规则和Skill？</span></div>
+        <div class="rq-row"><b>RQ2</b><span>AI Agent如何改变产品构思、开发、测试、迭代和发布中的人机分工？</span></div>
+        <div class="rq-row"><b>RQ3</b><span>自媒体如何通过需求感知、公开反馈、信任和分发，反过来促进数字产品迭代和个人能力形成？</span></div>
+      </div>
+      <div class="research-chain" aria-label="研究结果关注的能力形成链">
+        <div class="chain-node"><b>01</b><span>个人职业积累</span></div>
+        <div class="chain-node"><b>02</b><span>AI Agent能力放大</span></div>
+        <div class="chain-node"><b>03</b><span>产品与Skill资产</span></div>
+        <div class="chain-node"><b>04</b><span>公开发布和用户反馈</span></div>
+        <div class="chain-node"><b>05</b><span>分发、声誉与社会资本</span></div>
+        <div class="chain-node"><b>06</b><span>超级个体形成</span></div>
+        <div class="chain-node"><b>07</b><span>获得未来创业选择权</span></div>
+      </div>
+      <div class="page-footer"><span><strong>研究结果不等于收入排名：</strong>重点解释能力、资产和选择权如何逐步形成。</span><span>分析主线：积累 → 放大 → 资产 → 反馈 → 选择权</span></div>
+    </section>
+
+    <section class="page" data-page="4" aria-labelledby="p-gap-title">
+      <div class="page-top"><div class="page-no">05 / 10</div><div class="eyebrow">研究空白与论文价值</div></div>
+      <h2 id="p-gap-title">现有文献解释了“分别发生什么”，尚未解释“如何连成一个过程”</h2>
+      <p class="lead">本研究不重复证明AI能写代码，而是追踪非技术型创作者如何把知识、内容和工具连接成数字产品实践。</p>
+      <div class="three-columns">
+        <div class="column"><h3>对象空白</h3><p>数字创业研究多关注企业、团队或平台，较少将“以个人为枢纽、借助Agent完成多角色协作”的创作者作为核心研究对象。</p></div>
+        <div class="column"><h3>机制空白</h3><p>AI编程研究常讨论效率、可用性和风险，创作者研究常讨论内容与平台，尚缺少知识翻译、任务边界和反馈闭环的连续证据。</p></div>
+        <div class="column"><h3>实践空白</h3><p>现有讨论较少给出从真实问题到早期产品验证的可执行路径，也缺少对代码杠杆、自媒体杠杆及其协同条件的说明。</p></div>
+      </div>
+      <div class="value-grid">
+        <div class="value-item"><strong>理论价值</strong><span>将数字可供性、人智融合与创作者经济放进同一纵向案例，解释能力如何在实践中形成。</span></div>
+        <div class="value-item"><strong>管理价值</strong><span>为企业产研团队和轻团队创业者提供Agent任务编排、质量把关与反馈复用的分析框架。</span></div>
+        <div class="value-item"><strong>实践价值</strong><span>帮助普通创作者判断何时适合自己构建产品、何时需要专业协作者，以及如何用证据检验价值。</span></div>
+      </div>
+      <div class="page-footer"><span><strong>论文贡献：</strong>从“工具是否强大”转向“能力如何被组织、验证和复用”。</span><span>价值边界：聚焦过程机制与早期验证</span></div>
+    </section>
+
+    <section class="page" data-page="5" aria-labelledby="p-concepts-title">
+      <div class="page-top"><div class="page-no">06 / 10</div><div class="eyebrow">核心概念界定</div></div>
+      <h2 id="p-concepts-title">六个概念，构成本文的共同语言</h2>
+      <p class="lead">概念界定服务于案例分析：明确研究对象、技术角色、杠杆来源与组织边界，避免把流量或工具使用直接等同于创业成功。</p>
+      <div class="concept-grid">
+        <div class="concept-item"><h3>超级个体</h3><p>以个人为核心，能够借助AI、代码、内容和外部网络完成多角色编排，并持续产出、迭代和复用数字产品的能力状态；不是法律主体，也不预设已经成功。</p></div>
+        <div class="concept-item"><h3>AI Agent</h3><p>能够理解目标与上下文、调用工具、分解任务、生成结果并根据反馈迭代的智能代理系统；人在其中负责目标、约束、验收和责任。</p></div>
+        <div class="concept-item"><h3>非技术型创作者</h3><p>正式训练或主要职业并非软件工程、技术研发等技术岗位，但具备领域知识、用户理解、表达或审美能力，并能借助AI工具参与数字产品定义、开发协作和迭代发布的创作者。</p></div>
+        <div class="concept-item"><h3>OPC（One Person Company）</h3><p>本文将其作为组织实践的理想类型：核心创始人借助AI与外部协作完成多岗位工作、保持轻资产运行；不把Z创作者直接认定为已经成立OPC。</p></div>
+        <div class="concept-item"><h3>代码杠杆</h3><p>把一次开发沉淀为代码、模板、组件或Skill，在低边际成本下跨项目复用，放大个人的产品实现能力。</p></div>
+        <div class="concept-item"><h3>自媒体杠杆</h3><p>由创作者自主生产、编辑和分发内容，以较低边际传播成本持续连接受众、建立信任、发现需求并导入反馈，不等同于购买广告。</p></div>
+      </div>
+      <div class="page-footer"><span><strong>概念边界：</strong>超级个体是待观察的能力演进结果，OPC是分析组织形态的理想类型。</span><span>分析单位：创作者—Agent—协作者—用户互动过程</span></div>
+    </section>
+
+    <section class="page" data-page="6" aria-labelledby="p3-title">
+      <div class="page-top"><div class="page-no">07 / 10</div><div class="eyebrow">理论框架</div></div>
+      <h2 id="p3-title">两条理论主线，解释一条能力形成链</h2>
+      <div class="lens-grid">
+        <div class="lens blue"><h3>数字可供性及其实现</h3><p>技术功能不会自动变成行动。关键是行动者如何识别、翻译、执行、调整并重复使用技术可能。</p><ul><li>Agent能做什么</li><li>创作者如何让它做对</li><li>经验如何沉淀为规则</li></ul></div>
+        <div class="process" aria-label="能力形成过程模型">
+          <div class="process-line">
+            <div class="process-node"><div class="process-dot"></div><div><strong>既有个体资本</strong><span>领域知识 · 用户理解 · 审美 · 表达</span></div></div>
+            <div class="process-node"><div class="process-dot"></div><div><strong>能力翻译</strong><span>目标 · 上下文 · 参考 · 规则 · 验收</span></div></div>
+            <div class="process-node"><div class="process-dot"></div><div><strong>三方任务编排</strong><span>创作者 · Agent · 专业协作者</span></div></div>
+            <div class="process-node"><div class="process-dot"></div><div><strong>反馈、资产与复用</strong><span>产品 · 内容 · Issue/PR · Skill</span></div></div>
+          </div>
+        </div>
+        <div class="lens orange"><h3>人智融合与增强悖论</h3><p>AI自动化部分执行任务后，人的问题定义、评价、测试、协作编排和责任可能更重要。</p><ul><li>不是人机替代</li><li>而是任务重构</li><li>增强与风险并存</li></ul></div>
+      </div>
+      <div class="model-strip"><div>识别可能</div><div>翻译意图</div><div>人工验收</div><div>形成资产</div></div>
+      <div class="page-footer"><span><strong>理论判断：</strong>超级个体更接近“编排者”，不是“全能替代者”。</span><span>核心理论：Digital Affordance · Hybrid Intelligence</span></div>
+    </section>
+
+    <section class="page" data-page="7" aria-labelledby="p4-title">
+      <div class="page-top"><div class="page-no">08 / 10</div><div class="eyebrow">案例与证据</div></div>
+      <h2 id="p4-title">用一个主案例，追踪四个嵌入式项目</h2>
+      <p class="lead">Z不是“普通人”的统计代表，而是一个信息丰富、公开档案连续、可以观察多种任务边界的理论抽样案例。</p>
+      <div class="timeline" aria-label="Z创作者项目时间线">
+        <div class="timeline-item"><div class="timeline-dot"></div><div><h3>能力基线</h3><p>科技行业、产品营销、用户沟通和内容表达；先于Agent存在。</p></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div><h3>Frontend Slides</h3><p>视觉规则、Skill、渐进式披露、外部PR和模板资产。</p></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div><h3>Tab Out</h3><p>AI聚类尝试、功能删减、安全审计、架构迁移和社区反馈。</p></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div><h3>TLDW / LongCut</h3><p>个人痛点、开发者/设计师轻团队和商业化设计。</p></div></div>
+        <div class="timeline-item"><div class="timeline-dot"></div><div><h3>Follow Builders</h3><p>公开内容抓取、Agent摘要、交付和反馈修复。</p></div></div>
+      </div>
+      <div class="evidence-band">
+        <div class="evidence-box"><strong>已核验的公开证据</strong><p>GitHub提交、README、Skill文件、Issue、PR、公开文章、X帖子、产品页面和服务条款；目前登记86条唯一事件。</p></div>
+        <div class="evidence-box pending"><strong>必须继续补采的证据</strong><p>Z本人或协作者访谈、真实用户身份、反馈来源配对、订单/支付/交付/复购记录，以及跨项目复用的直接证据。</p></div>
+      </div>
+      <div class="page-footer"><span><strong>证据纪律：</strong>公开资料可以说明发生了什么，不能自动说明动机、贡献比例或收入。</span><span>案例状态：纵向过程已形成，机制仍待核验</span></div>
+    </section>
+
+    <section class="page" data-page="8" aria-labelledby="p5-title">
+      <div class="page-top"><div class="page-no">09 / 10</div><div class="eyebrow">实践路径与实施保障</div></div>
+      <h2 id="p5-title">把一次产品尝试，沉淀为可复用的超级个体能力</h2>
+      <p class="lead">实践路径围绕“真实问题—Agent协作—双重杠杆—反馈复用”展开，并用质量与合规机制守住交付边界。</p>
+      <div class="three-columns practice-columns">
+        <div class="column"><h3>01 · 需求与定义</h3><p>从自身场景和用户证据出发，把模糊想法转化为最小可行产品。</p><ul><li>明确目标用户与痛点</li><li>写出范围、规则和验收标准</li><li>先验证价值，再扩展功能</li></ul></div>
+        <div class="column"><h3>02 · Agent协作与人工验收</h3><p>让Agent承担生成、整理和测试，人负责判断、删减、复核与责任承担。</p><ul><li>提供上下文、参考和约束</li><li>保留人工测试与安全审计</li><li>按复杂度引入专业协作者</li></ul></div>
+        <div class="column"><h3>03 · 双重杠杆与复用</h3><p>用代码资产降低重复实现成本，用自媒体内容连接受众、反馈和信任。</p><ul><li>产品演示与内容分发</li><li>评论、Issue和订单进入迭代</li><li>代码、模板和Skill跨项目复用</li></ul></div>
+      </div>
+      <div class="coupling"><strong>协同接口：产品可体验 × 受众匹配 × 反馈可进入</strong><p>三项条件同时满足，代码杠杆才不止是个人作品，自媒体杠杆也不止是注意力，二者才能共同推动早期验证与能力复利。</p></div>
+      <div class="guardrails">
+        <div class="guardrail"><strong>工具保障</strong><span>建立稳定的模型、版本、提示词和资产管理习惯。</span></div>
+        <div class="guardrail"><strong>质量保障</strong><span>设置测试、人工验收、回滚和维护责任人。</span></div>
+        <div class="guardrail"><strong>合规保障</strong><span>保护用户数据、版权、账号权限和第三方接口。</span></div>
+        <div class="guardrail"><strong>商业保障</strong><span>以真实使用、订单、支付和交付记录判断早期验证。</span></div>
+      </div>
+      <div class="page-footer"><span><strong>实践原则：</strong>重需求洞察与验收，轻重复实现；重真实反馈，轻虚假繁荣。</span><span>路径输出：可执行、可审计、可复用</span></div>
+    </section>
+
+    <section class="page" data-page="9" aria-labelledby="p6-title">
+      <div class="page-top"><div class="page-no">10 / 10</div><div class="eyebrow">研究结论与展望</div></div>
+      <h2 id="p6-title">研究将形成什么结论，下一步如何拓展</h2>
+      <p class="lead">论文以过程证据为基础，输出可检验、可迁移的条件性结论，而不是把个案经验包装成普遍成功公式。</p>
+      <div class="conclusion-grid">
+        <div class="conclusion-box"><h3>预期研究结论</h3><ul><li>AI Agent的价值不只在于生成代码，更在于把个人判断转化为可执行、可验收、可复用的工作流。</li><li>超级个体能力来自创作者、Agent与专业协作者的任务边界重构，而不是单纯减少人员。</li><li>代码杠杆与自媒体杠杆只有在产品可体验、受众匹配、反馈可进入时，才会形成持续迭代。</li></ul></div>
+        <div class="conclusion-box"><h3>对实践者的启示</h3><ul><li>先从真实问题和用户证据出发，再选择Agent工具与最小可行产品。</li><li>创作者应把时间投入问题定义、验收标准、质量把关与用户沟通。</li><li>用公开内容沉淀信任与反馈，用代码、模板和Skill沉淀可复用资产。</li></ul></div>
+      </div>
+      <div class="future-band">
+        <div class="future-item"><strong>研究边界</strong><span>本研究聚焦能力演进与早期产品验证，不直接推断稳定收入或一人公司成立。</span></div>
+        <div class="future-item"><strong>方法拓展</strong><span>后续可增加对照案例、访谈与订单数据，检验机制在不同创作者类型中的适用性。</span></div>
+        <div class="future-item"><strong>管理应用</strong><span>为企业产研团队、创作者教育和轻团队创业提供Agent协作流程与评价指标。</span></div>
+      </div>
+      <div class="page-footer"><span><strong>结语：</strong>从一个公开案例出发，解释普通人如何把判断力放大为可持续的数字产品能力。</span><span>谢谢指导</span></div>
+    </section>
+
+    <nav class="controls" aria-label="页面导航">
+      <button class="nav-button" id="prev" type="button" aria-label="上一页">上一页</button>
+      <div class="page-count" id="page-count" aria-live="polite">1 / 10</div>
+      <button class="nav-button" id="next" type="button" aria-label="下一页">下一页</button>
+    </nav>
+    <div class="dots" role="tablist" aria-label="选择汇报页面">
+      <button class="dot is-active" type="button" role="tab" aria-label="第1页" aria-selected="true"></button>
+      <button class="dot" type="button" role="tab" aria-label="第2页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第3页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第4页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第5页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第6页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第7页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第8页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第9页" aria-selected="false"></button>
+      <button class="dot" type="button" role="tab" aria-label="第10页" aria-selected="false"></button>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const root = document.getElementById("briefing");
+      const pages = Array.from(root.querySelectorAll(".page"));
+      const dots = Array.from(root.querySelectorAll(".dot"));
+      const prev = document.getElementById("prev");
+      const next = document.getElementById("next");
+      const count = document.getElementById("page-count");
+      let current = 0;
+
+      const show = (index) => {
+        current = Math.max(0, Math.min(pages.length - 1, index));
+        pages.forEach((page, i) => {
+          const active = i === current;
+          page.classList.toggle("is-active", active);
+          page.setAttribute("aria-hidden", active ? "false" : "true");
+        });
+        dots.forEach((dot, i) => {
+          const active = i === current;
+          dot.classList.toggle("is-active", active);
+          dot.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        prev.disabled = current === 0;
+        next.disabled = current === pages.length - 1;
+        count.textContent = `${current + 1} / ${pages.length}`;
+        window.scrollTo({ top: 0, behavior: "auto" });
+      };
+
+      prev.addEventListener("click", () => show(current - 1));
+      next.addEventListener("click", () => show(current + 1));
+      dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "PageUp") show(current - 1);
+        if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") show(current + 1);
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(pages.length - 1);
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
